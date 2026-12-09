@@ -5,8 +5,7 @@ client = Zap::Client.new(
   api_key: ENV.fetch("ZAP_API_KEY", ""),
 )
 
-# Run any scans you want before generating the report.
-# This example assumes alerts already exist in the current session.
+# The report uses alerts already recorded in the current ZAP session.
 
 result = client.reports.generate(
   title: "zap.cr example report",
