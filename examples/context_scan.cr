@@ -8,7 +8,6 @@ client = Zap::Client.new(
   api_key: ENV.fetch("ZAP_API_KEY", ""),
 )
 
-# Recreate the context fresh.
 begin
   client.context.remove_context(context_name)
 rescue Zap::HttpError
