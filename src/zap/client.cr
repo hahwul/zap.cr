@@ -195,7 +195,7 @@ module Zap
       uri.user = "FILTERED"
       uri.password = nil
       uri.to_s
-    rescue URI::Error
+    rescue URI::Error | OverflowError
       "[INVALID URL]"
     end
 
@@ -354,8 +354,8 @@ module Zap
         begin
           uri = URI.parse(@base_url)
           client = HTTP::Client.new(uri)
-        rescue ex : URI::Error | ArgumentError
-          raise Zap::Error.new("Invalid base_url: #{ex.message}")
+        rescue URI::Error | ArgumentError | OverflowError
+          raise Zap::Error.new("Invalid base_url: expected an HTTP(S) endpoint")
         end
         # `HTTP::Client.new(uri)` keeps only scheme/host/port — the URI's path
         # is discarded. A `base_url` that mounts ZAP under a prefix (say

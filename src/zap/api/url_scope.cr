@@ -16,7 +16,7 @@ module Zap
           raise Zap::Error.new("URL scope requires a directory path ending in /")
         end
         uri.to_s
-      rescue URI::Error
+      rescue URI::Error | OverflowError
         raise Zap::Error.new("Invalid URL scope")
       end
     end
