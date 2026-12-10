@@ -191,6 +191,7 @@ module Zap
 
     private def filtered_base_url : String
       uri = URI.parse(@base_url)
+      return "[INVALID URL]" if uri.host.try(&.includes?('@'))
       return @base_url unless uri.user || uri.password
       uri.user = "FILTERED"
       uri.password = nil
@@ -357,6 +358,9 @@ module Zap
         # ArgumentError/URI::Error.
         begin
           uri = URI.parse(@base_url)
+          if uri.host.try(&.includes?('@'))
+            raise Zap::Error.new("Invalid base_url: encode @ in userinfo as %40")
+          end
           client = HTTP::Client.new(uri)
         rescue URI::Error | ArgumentError | OverflowError
           raise Zap::Error.new("Invalid base_url: expected an HTTP(S) endpoint")

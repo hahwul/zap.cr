@@ -164,3 +164,12 @@ describe "ZAP response encoding" do
     end
   end
 end
+
+describe "malformed ZAP endpoint credentials" do
+  it "redacts and rejects a URL with an unencoded at sign in the password" do
+    client = Zap::Client.new("http://user:fake@credential@localhost/zap")
+    client.inspect.should contain("[INVALID URL]")
+    error = expect_raises(Zap::Error, /Invalid base_url/) { client.core.version }
+    error.message.to_s.should_not contain("credential")
+  end
+end
