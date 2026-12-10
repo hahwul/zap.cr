@@ -223,8 +223,12 @@ module Zap
     # Use `post: true` to send parameters as form data in the request body.
     def request(path : String, params : Hash(String, String) = {} of String => String, *, post : Bool = false) : JSON::Any
       response = perform_request(path, params, post)
+      body = response.body
+      unless body.valid_encoding?
+        raise Zap::Error.new("Invalid JSON response from #{path}: body is not valid UTF-8")
+      end
       begin
-        JSON.parse(response.body)
+        JSON.parse(body)
       rescue ex : JSON::ParseException
         raise Zap::Error.new("Invalid JSON response from #{path}: #{ex.message}")
       end
@@ -250,7 +254,7 @@ module Zap
     private def api_error(response : HTTP::Client::Response, body : String) : {code: String, message: String}?
       return unless response.mime_type.try(&.media_type) == "application/json"
       # Avoid parsing large JSON exports when the first key rules out an error.
-      return unless body.matches?(/\A\s*\{\s*"(?:code|message|detail)"/)
+      return unless body.valid_encoding? && body.matches?(/\A\s*\{\s*"(?:code|message|detail)"/)
       hash = (JSON.parse(body).as_h? rescue nil) || return
       return unless hash.keys.all? { |key| {"code", "message", "detail"}.includes?(key) }
       code = hash["code"]?.try(&.as_s?)

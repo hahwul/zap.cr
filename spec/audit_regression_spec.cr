@@ -153,3 +153,14 @@ describe "invalid ZAP endpoint diagnostics" do
     error.message.to_s.should_not contain("private-password")
   end
 end
+
+describe "ZAP response encoding" do
+  it "returns typed errors for invalid UTF-8 JSON" do
+    with_mock_zap do |mock, client|
+      mock.response_body = %({"version":"#{String.new(Bytes[0xff])}"})
+      expect_raises(Zap::Error, /UTF-8/) { client.core.version }
+      mock.response_status = 500
+      expect_raises(Zap::HttpError) { client.core.version }
+    end
+  end
+end
