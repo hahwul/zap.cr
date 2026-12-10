@@ -136,3 +136,20 @@ describe "audited ZAP compatibility" do
     end
   end
 end
+
+describe "invalid ZAP endpoint diagnostics" do
+  it "reports an oversized port through the client error type" do
+    client = Zap::Client.new("http://localhost:9999999999/zap")
+    client.inspect.should contain("[INVALID URL]")
+    expect_raises(Zap::Error, /Invalid base_url/) { client.core.version }
+    expect_raises(Zap::Error, /Invalid URL scope/) do
+      client.alert.delete_alerts(base_url: "https://example.invalid:9999999999/")
+    end
+  end
+
+  it "keeps credentials out of the request error" do
+    client = Zap::Client.new("http://user:private-password@localhost:invalid/zap")
+    error = expect_raises(Zap::Error, /Invalid base_url/) { client.core.version }
+    error.message.to_s.should_not contain("private-password")
+  end
+end
